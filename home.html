@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- =====================================================================
+     ANTI-FLASH: Apply saved theme BEFORE first paint.
+     Must be the very first script — runs synchronously, sets data-theme
+     on <html> and adds no-transition so CSS transitions don't fire on
+     load. theme.js removes no-transition after DOMContentLoaded.
+     ===================================================================== -->
+<script>!function(){try{var t=localStorage.getItem('smartschedule_theme')||localStorage.getItem('aps_theme')||'dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}document.documentElement.classList.add('no-transition')}();</script>
+<!-- ============================= -->
+<!-- BASIC PAGE CONFIGURATION      -->
+<!-- Sets character encoding and responsive layout -->
+<!-- ============================= -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Planora's Academic Planning Simulator — plan your semester, explore majors, and track your academic journey at UMass Boston." />
+<meta name="author" content="Planora APS" />
+
+<!-- Browser tab title -->
+<title>APS Home</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpolygon points='10,40 60,20 110,40 60,60' fill='%231e293b'/%3E%3Crect x='35' y='60' width='50' height='14' rx='7' fill='%23334155'/%3E%3Ccircle cx='18' cy='44' r='4' fill='%233b82f6'/%3E%3Crect x='25' y='70' width='70' height='40' rx='8' fill='%23ffffff'/%3E%3Crect x='25' y='70' width='70' height='10' fill='%231d4ed8'/%3E%3Crect x='75' y='85' width='30' height='30' rx='6' fill='%231e3a8a'/%3E%3Cpath d='M82 100 L90 108 L103 90' stroke='white' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+
+<!-- Public Sans Font -->
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<!-- Global stylesheet shared with simulator dashboard -->
+<link rel="stylesheet" href="styles.css">
+
+<style>
+/* ========================================= */
+/* INTRO PAGE SPECIFIC STYLES                */
+/* These styles only affect the landing page */
+/* ========================================= */
+
+@keyframes gradientShift{
+  0%{ background-position: 0% 50%; }
+  50%{ background-position: 100% 50%; }
+  100%{ background-position: 0% 50%; }
+}
+
+@keyframes floatA{
+  0%,100%{ transform: translateY(0) rotate(0deg); }
+  50%{ transform: translateY(-18px) rotate(6deg); }
+}
+
+@keyframes floatB{
+  0%,100%{ transform: translateY(0) rotate(0deg); }
+  50%{ transform: translateY(-12px) rotate(-4deg); }
+}
+
+@keyframes shimmerBtn{
+  0%{ background-position: -200% center; }
+  100%{ background-position: 200% center; }
+}
+
+body{
+  font-family: "Public Sans", sans-serif;
+}
+
+.navlinks a{
+  font-size:16px;
+  font-weight:800;
+}
+
+.brand svg{ width:64px; height:64px; }
+.brand{ display:flex; align-items:center; gap:14px; }
+.brand span{ font-size:26px; font-weight:800; }
+@media (max-width:520px){
+  .brand svg{ width:34px !important; height:34px !important; }
+  .brand span{ font-size:17px !important; }
+}
+@media (max-width:380px){ .brand span{ display:none !important; } }
+
+
+/* Hero section — animated gradient mesh background */
+.hero{
+  min-height:calc(100vh - 72px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:40px 20px;
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse 70% 60% at 15% 30%, rgba(47,119,255,.13) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 50% at 85% 70%, rgba(124,58,237,.10) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(16,185,129,.07) 0%, transparent 70%);
+}
+
+/* Decorative floating shapes */
+.hero::before,
+.hero::after{
+  content:'';
+  position:absolute;
+  border-radius:50%;
+  pointer-events:none;
+}
+
+.hero::before{
+  width:420px; height:420px;
+  top:-80px; left:-100px;
+  background: radial-gradient(circle, rgba(47,119,255,.10) 0%, transparent 70%);
+  animation: floatA 8s ease-in-out infinite;
+}
+
+.hero::after{
+  width:320px; height:320px;
+  bottom:-60px; right:-80px;
+  background: radial-gradient(circle, rgba(124,58,237,.09) 0%, transparent 70%);
+  animation: floatB 10s ease-in-out infinite;
+}
+
+[data-theme="dark"] .hero{
+  background:
+    radial-gradient(ellipse 70% 60% at 15% 30%, rgba(106,162,255,.09) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 50% at 85% 70%, rgba(167,139,250,.08) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(52,211,153,.05) 0%, transparent 70%);
+}
+
+/* Intro card — glassmorphism with gradient top accent */
+.introCard{
+  background: rgba(255,255,255,.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--text);
+  max-width:860px;
+  width:100%;
+  border-radius:24px;
+  padding:0;
+  border: 1px solid rgba(255,255,255,.7);
+  box-shadow:
+    0 24px 60px rgba(15,23,42,.12),
+    0 4px 16px rgba(47,119,255,.08),
+    inset 0 1px 0 rgba(255,255,255,.9);
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+  z-index:1;
+}
+
+[data-theme="dark"] .introCard{
+  background: rgba(13,23,41,.82);
+  border-color: rgba(106,162,255,.15);
+  box-shadow:
+    0 24px 60px rgba(0,0,0,.4),
+    0 4px 16px rgba(106,162,255,.08),
+    inset 0 1px 0 rgba(255,255,255,.05);
+}
+
+/* Gradient accent bar at top of card */
+.introCard::before{
+  content:'';
+  display:block;
+  height:5px;
+  background: linear-gradient(90deg, #2f77ff 0%, #7c3aed 50%, #0ea5e9 100%);
+  background-size:200% 100%;
+  animation: gradientShift 4s ease infinite;
+  border-radius:24px 24px 0 0;
+}
+
+/* Card inner padding wrapper */
+.cardInner{
+  padding:36px 40px 40px;
+}
+
+/* Main headline text */
+.introCard h1{
+  font-size:42px;
+  margin:0 0 10px;
+  background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 60%, #7c3aed 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  line-height:1.1;
+}
+
+[data-theme="dark"] .introCard h1{
+  background: linear-gradient(135deg, #e2e8f0 0%, #93c5fd 60%, #a78bfa 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+
+/* Subtitle paragraph below headline */
+.subtitle{
+  font-size:18px;
+  color: var(--muted);
+  margin-bottom:32px;
+  font-weight:600;
+}
+
+/* Feature grid layout */
+.features{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:18px;
+  margin-bottom:32px;
+}
+
+/* Individual feature box — glassy with icon-accent */
+.feature{
+  background: linear-gradient(135deg, rgba(47,119,255,.07) 0%, rgba(124,58,237,.05) 100%);
+  border: 1.5px solid rgba(47,119,255,.15);
+  padding:22px 18px;
+  border-radius:16px;
+  font-weight:700;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  position:relative;
+  overflow:hidden;
+}
+
+.feature::before{
+  content:'';
+  position:absolute;
+  top:-30px; right:-30px;
+  width:90px; height:90px;
+  border-radius:50%;
+  background: radial-gradient(circle, rgba(47,119,255,.10) 0%, transparent 70%);
+  pointer-events:none;
+}
+
+.feature:hover{
+  transform: translateY(-3px);
+  box-shadow: 0 12px 32px rgba(47,119,255,.12);
+  border-color: rgba(47,119,255,.3);
+}
+
+[data-theme="dark"] .feature{
+  background: linear-gradient(135deg, rgba(106,162,255,.10) 0%, rgba(167,139,250,.07) 100%);
+  border-color: rgba(106,162,255,.18);
+}
+
+.feature > span:first-child{
+  font-size:17px;
+  display:block;
+  font-weight:800;
+  margin-bottom:8px;
+  letter-spacing:-.2px;
+}
+
+/* Small descriptive text inside each feature */
+.feature span{
+  display:block;
+  font-size:13.5px;
+  color: var(--muted);
+  font-weight:700;
+}
+
+/* Main CTA button */
+.enterBtn{
+  display:inline-block;
+  padding:17px 36px;
+  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+  background-size:200% 100%;
+  color:white;
+  border-radius:14px;
+  text-decoration:none;
+  font-weight:900;
+  font-size:17px;
+  box-shadow:
+    0 12px 30px rgba(47,119,255,.35),
+    0 4px 12px rgba(124,58,237,.2),
+    inset 0 1px 0 rgba(255,255,255,.2);
+  transition: transform .2s ease, box-shadow .2s ease;
+  position:relative;
+  overflow:hidden;
+}
+
+.enterBtn::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.25) 50%, transparent 60%);
+  background-size:200% 100%;
+  animation: shimmerBtn 2.4s linear infinite;
+}
+
+.enterBtn:hover{
+  transform: translateY(-4px);
+  box-shadow:
+    0 20px 40px rgba(47,119,255,.42),
+    0 6px 16px rgba(124,58,237,.28);
+}
+
+.enterBtn:active{ transform: translateY(-1px); }
+</style>
+</head>
+
+<body>
+
+<!-- TOP NAVIGATION BAR (SHARED UI)    -->
+<!-- Same layout as index.html for consistency -->
+<div class="topbar">
+  <div class="leftTop">
+
+    <!-- Hamburger (mobile only) -->
+    <button class="hamburger" id="hamburgerBtn" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+
+    <!-- Branding / Website Title -->
+    <div class="brand">
+
+<svg viewBox="0 0 120 120" width="48" height="48" fill="none">
+
+  <!-- Graduation Cap Top -->
+  <polygon points="10,40 60,20 110,40 60,60"
+           fill="#1e293b"/>
+
+  <!-- UMB Text -->
+  <text x="60" y="42"
+        text-anchor="middle"
+        font-size="14"
+        font-weight="800"
+        fill="#ffffff"
+        font-family="Poppins, sans-serif">
+        UMB
+  </text>
+
+  <!-- Cap Base -->
+  <rect x="35" y="60" width="50" height="14" rx="7"
+        fill="#334155"/>
+
+  <!-- Tassel -->
+  <circle cx="18" cy="44" r="4" fill="#3b82f6"/>
+  <line x1="18" y1="44" x2="18" y2="60"
+        stroke="#3b82f6" stroke-width="2"/>
+  <polygon points="14,66 22,66 18,56"
+           fill="#3b82f6"/>
+
+  <!-- Calendar Body (FIXED → WHITE) -->
+  <rect x="25" y="70" width="70" height="40" rx="8"
+        fill="#ffffff"/>
+
+  <!-- Calendar Top -->
+  <rect x="25" y="70" width="70" height="10"
+        fill="#1d4ed8"/>
+
+  <!-- Calendar Rings -->
+  <rect x="38" y="66" width="6" height="8" rx="2"
+        fill="#e2e8f0"/>
+  <rect x="76" y="66" width="6" height="8" rx="2"
+        fill="#e2e8f0"/>
+
+  <!-- Calendar Grid -->
+  <rect x="35" y="85" width="8" height="8" fill="#93c5fd"/>
+  <rect x="48" y="85" width="8" height="8" fill="#bfdbfe"/>
+  <rect x="61" y="85" width="8" height="8" fill="#93c5fd"/>
+  <rect x="74" y="85" width="8" height="8" fill="#bfdbfe"/>
+
+  <rect x="35" y="97" width="8" height="8" fill="#bfdbfe"/>
+  <rect x="48" y="97" width="8" height="8" fill="#93c5fd"/>
+
+  <!-- Small Check -->
+  <path d="M50 100 L54 104 L60 96"
+        stroke="#2563eb"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"/>
+
+  <!-- Big Check Box -->
+  <rect x="75" y="85" width="30" height="30" rx="6"
+        fill="#1e3a8a"/>
+
+  <path d="M82 100 L90 108 L103 90"
+        stroke="white"
+        stroke-width="3"
+        stroke-linecap="round"
+        stroke-linejoin="round"/>
+
+</svg>
+
+<span>Planora's APS</span>
+
+</div>
+
+    <!-- Navigation Menu -->
+    <!-- Allows switching between intro and dashboard pages -->
+    <nav class="navlinks">
+      <!-- Current active page -->
+      <a class="active" href="home.html" data-i18n="nav.home">Home</a>
+
+      <!-- Link to simulation dashboard -->
+      <a href="dashboard.html" data-i18n="nav.dashboard">Dashboard</a>
+
+      <!-- Placeholder future pages -->
+      <a href="journey.html" data-i18n="nav.journey">Journey</a>
+    </nav>
+  </div>
+
+  <div class="rightTop">
+
+<!-- Dark Mode Toggle -->
+    <!-- theme.js listens for clicks on #themeSwitch -->
+    <div class="toggle">
+      <svg class="moon" viewBox="0 0 24 24" fill="none">
+        <path d="M21 13.6A8.5 8.5 0 0 1 10.4 3 7 7 0 1 0 21 13.6Z" fill="rgba(255,255,255,.92)"/>
+      </svg>
+
+      <!-- Switch element used by dark mode script -->
+      <div class="switch" id="themeSwitch" role="switch" aria-checked="false" tabindex="0">
+        <div class="knob"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile nav drawer -->
+<nav class="mobileNav" id="mobileNav" aria-label="Mobile navigation">
+  <a class="active" href="home.html">Home</a>
+  <a href="dashboard.html">Dashboard</a>
+  <a href="journey.html">Journey</a>
+</nav>
+
+<!-- ═══════════════════════════════════════════
+     DECORATIVE BACKGROUND WATERMARKS (home)
+     Graduation cap (bottom-right) + stacked books (top-left)
+     Pure decoration: aria-hidden, pointer-events:none
+     ═══════════════════════════════════════════ -->
+<div class="bgDecor" aria-hidden="true">
+
+  <!-- ── Graduation cap — bottom-right corner ── -->
+  <svg style="position:absolute;bottom:-55px;right:-45px;width:530px;opacity:var(--decor-op);"
+       viewBox="0 0 310 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Mortarboard top board (diamond from above) -->
+    <polygon points="155,14 298,86 155,158 12,86"
+             stroke="currentColor" stroke-width="5"
+             fill="currentColor" fill-opacity="0.07"
+             stroke-linejoin="round"/>
+    <!-- Cross-grain stitching lines on cap surface -->
+    <line x1="155" y1="14" x2="155" y2="158" stroke="currentColor" stroke-width="2" stroke-dasharray="7 5" opacity=".4"/>
+    <line x1="12"  y1="86" x2="298" y2="86"  stroke="currentColor" stroke-width="2" stroke-dasharray="7 5" opacity=".4"/>
+    <!-- Top center button -->
+    <circle cx="155" cy="86" r="10" fill="currentColor"/>
+    <!-- Cylindrical brim — top ellipse -->
+    <ellipse cx="155" cy="158" rx="44" ry="13" stroke="currentColor" stroke-width="5" fill="none"/>
+    <!-- Cylinder sides -->
+    <line x1="111" y1="158" x2="111" y2="186" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+    <line x1="199" y1="158" x2="199" y2="186" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+    <!-- Cylinder bottom ellipse -->
+    <ellipse cx="155" cy="186" rx="44" ry="13" stroke="currentColor" stroke-width="5" fill="none"/>
+    <!-- Tassel cord hanging from left board corner -->
+    <line x1="13" y1="89"  x2="13" y2="180" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+    <line x1="13" y1="180" x2="13" y2="212" stroke="currentColor" stroke-width="4" stroke-dasharray="6 6" stroke-linecap="round"/>
+    <!-- Tassel end fringe -->
+    <line x1="4"  y1="212" x2="22" y2="212" stroke="currentColor" stroke-width="3" opacity=".7"/>
+    <line x1="5"  y1="212" x2="5"  y2="228" stroke="currentColor" stroke-width="2.5" opacity=".55"/>
+    <line x1="10" y1="212" x2="10" y2="232" stroke="currentColor" stroke-width="2.5" opacity=".55"/>
+    <line x1="16" y1="212" x2="16" y2="230" stroke="currentColor" stroke-width="2.5" opacity=".55"/>
+    <line x1="21" y1="212" x2="21" y2="226" stroke="currentColor" stroke-width="2.5" opacity=".55"/>
+    <!-- "UMB" lettering on cap surface -->
+    <text x="155" y="91" text-anchor="middle" font-size="15" font-weight="900"
+          fill="currentColor" opacity=".45" font-family="system-ui, sans-serif">UMB</text>
+    <!-- Diploma scroll beneath -->
+    <rect x="120" y="208" width="70" height="22" rx="11"
+          stroke="currentColor" stroke-width="3" fill="currentColor" fill-opacity="0.05" opacity=".55"/>
+    <line x1="134" y1="219" x2="176" y2="219" stroke="currentColor" stroke-width="2" opacity=".35"/>
+  </svg>
+
+  <!-- ── Stacked books + open book — top-left corner ── -->
+  <svg style="position:absolute;top:72px;left:-18px;width:270px;opacity:calc(var(--decor-op)*0.8);"
+       viewBox="0 0 220 270" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Book 3 (bottom of stack) -->
+    <rect x="8"  y="208" width="204" height="38" rx="6"
+          stroke="currentColor" stroke-width="4" fill="currentColor" fill-opacity="0.05"/>
+    <line x1="26" y1="208" x2="26" y2="246" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+    <!-- Book 2 (middle) -->
+    <rect x="18" y="162" width="184" height="36" rx="6"
+          stroke="currentColor" stroke-width="4" fill="currentColor" fill-opacity="0.05"/>
+    <line x1="34" y1="162" x2="34" y2="198" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+    <!-- Book 1 (top of stack) -->
+    <rect x="28" y="118" width="164" height="34" rx="6"
+          stroke="currentColor" stroke-width="4" fill="currentColor" fill-opacity="0.05"/>
+    <line x1="44" y1="118" x2="44" y2="152" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+    <!-- Open book (standing, leaning against stack) -->
+    <path d="M52,110 Q52,32 110,18 Q168,32 168,110"
+          stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <!-- Spine -->
+    <line x1="110" y1="18" x2="110" y2="110" stroke="currentColor" stroke-width="4.5"/>
+    <!-- Left page text lines -->
+    <line x1="68" y1="54" x2="108" y2="50" stroke="currentColor" stroke-width="2.5" opacity=".45"/>
+    <line x1="68" y1="67" x2="108" y2="63" stroke="currentColor" stroke-width="2.5" opacity=".45"/>
+    <line x1="68" y1="80" x2="108" y2="76" stroke="currentColor" stroke-width="2.5" opacity=".45"/>
+    <line x1="68" y1="93" x2="95"  y2="90" stroke="currentColor" stroke-width="2.5" opacity=".45"/>
+    <!-- Right page text lines -->
+    <line x1="114" y1="54" x2="154" y2="50" stroke="currentColor" stroke-width="2.5" opacity=".45"/>
+    <line x1="114" y1="67" x2="154" y2="63" stroke="currentColor" stroke-width="2.5" opacity=".45"/>
+    <line x1="114" y1="80" x2="154" y2="76" stroke="currentColor" stroke-width="2.5" opacity=".45"/>
+    <!-- Base shadow ellipse -->
+    <ellipse cx="110" cy="110" rx="58" ry="11"
+             stroke="currentColor" stroke-width="3" fill="none" opacity=".5"/>
+  </svg>
+
+</div>
+
+<!-- INTRO HERO SECTION -->
+<section class="hero">
+  <div class="introCard">
+    <div class="cardInner">
+
+    <!-- Main welcome heading -->
+    <h1 data-i18n="home.h1">Welcome to Planora's Academic Planning Simulator</h1>
+
+    <!-- Short description explaining purpose of the website -->
+    <div class="subtitle" data-i18n="home.subtitle">A visual semester planning simulator that helps you balance credits, workload, and graduation progress — before registration.</div>
+
+    <!-- Feature Highlights -->
+    <div class="features">
+      <div class="feature">
+        <span data-i18n="home.f1t">📊 Workload Simulator</span>
+        <span data-i18n="home.f1d">Evaluate your semester with the workload scale meter</span>
+      </div>
+
+      <div class="feature">
+  <span data-i18n="home.f2t">🗺️ Academic Roadmap</span>
+  <span data-i18n="home.f2d">Explore a four-year roadmap for your selected major</span>
+</div>
+
+      <div class="feature">
+        <span data-i18n="home.f3t">⚡ Instant Planning</span>
+        <span data-i18n="home.f3d">No login required, build schedules instantly</span>
+      </div>
+    </div>
+
+    <!-- Takes user to the interactive simulator dashboard -->
+    <a href="dashboard.html" class="enterBtn">
+      <span data-i18n="home.enter">Enter Simulator →</span>
+    </a>
+
+    </div><!-- /cardInner -->
+  </div>
+</section>
+
+<script>
+/* Hamburger toggle */
+(function(){
+  var btn=document.getElementById('hamburgerBtn');
+  var nav=document.getElementById('mobileNav');
+  if(!btn||!nav)return;
+  function close(){nav.classList.remove('open');btn.classList.remove('open');btn.setAttribute('aria-expanded','false');}
+  btn.addEventListener('click',function(e){e.stopPropagation();nav.classList.contains('open')?close():(nav.classList.add('open'),btn.classList.add('open'),btn.setAttribute('aria-expanded','true'));});
+  nav.querySelectorAll('a').forEach(function(a){a.addEventListener('click',close);});
+  document.addEventListener('click',function(e){if(!btn.contains(e.target)&&!nav.contains(e.target))close();});
+})();
+</script>
+<!-- DARK MODE SCRIPT -->
+<script src="theme.js"></script>
+</body>
+</html>
